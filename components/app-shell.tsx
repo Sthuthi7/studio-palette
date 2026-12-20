@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { PaintBucket, Palette, Sparkles, Info } from "lucide-react";
+import { MobileNav } from "@/components/mobile-nav";
 
 const navItems = [
   { href: "/", label: "Home" },
@@ -13,14 +14,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-[#f3efe9] text-[#1d1a18]">
       <header className="sticky top-0 z-50 border-b border-[#e4d8ca] bg-[#f7f3ee]/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#d8c1a4] bg-[#efe3d2] text-[#5d3d2e] shadow-sm">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+          <Link href="/" className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d8c1a4] bg-[#efe3d2] text-[#5d3d2e] shadow-sm">
               <Palette className="h-5 w-5" />
             </div>
             <div>
-              <div className="text-lg font-semibold tracking-tight">Studio Palette</div>
-              <div className="text-[11px] uppercase tracking-[0.2em] text-[#76655d]">Traditional tools</div>
+              <div className="whitespace-nowrap text-lg font-semibold tracking-tight">Studio Palette</div>
+              <div className="hidden whitespace-nowrap text-[11px] uppercase tracking-[0.2em] text-[#76655d] min-[400px]:block">Traditional tools</div>
             </div>
           </Link>
 
@@ -29,14 +30,16 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-[#4a413d] transition hover:bg-[#efe5d9] hover:text-[#1d1a18]"
+                className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-[#4a413d] transition hover:bg-[#efe5d9] hover:text-[#1d1a18]"
               >
                 {item.label}
               </Link>
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <MobileNav items={navItems} />
+
+          <div className="hidden items-center gap-2 lg:flex">
             <Link
               href="/reference-studio"
               className="inline-flex items-center gap-2 rounded-xl border border-[#d2b28d] bg-[#e9dcc5] px-3 py-2 text-sm font-medium text-[#2f241f] transition hover:bg-[#e2d1b8]"

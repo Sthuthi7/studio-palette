@@ -131,10 +131,11 @@ export function rgbToXyz({ r, g, b }: RGB) {
   const green = srgbToLinear(g);
   const blue = srgbToLinear(b);
 
+  // Scaled to 0-100 so it matches the D65 reference white used in xyzToLab.
   return {
-    x: red * 0.4124 + green * 0.3576 + blue * 0.1805,
-    y: red * 0.2126 + green * 0.7152 + blue * 0.0722,
-    z: red * 0.0193 + green * 0.1192 + blue * 0.9505,
+    x: (red * 0.4124 + green * 0.3576 + blue * 0.1805) * 100,
+    y: (red * 0.2126 + green * 0.7152 + blue * 0.0722) * 100,
+    z: (red * 0.0193 + green * 0.1192 + blue * 0.9505) * 100,
   };
 }
 
@@ -200,56 +201,71 @@ export function oklabToRgb({ l, a, b }: Oklab): RGB {
 }
 
 export function deltaE2000(colourA: Lab, colourB: Lab): number {
-  const degToRad = Math.PI / 180;
-  const lMean = (colourA.l + colourB.l) / 2;
+  const rad = Math.PI / 180;
+  const deg = 180 / Math.PI;
+  const pow7 = (value: number) => value ** 7;
+
   const c1 = Math.hypot(colourA.a, colourA.b);
   const c2 = Math.hypot(colourB.a, colourB.b);
-  const cMean = (c1 + c2) / 2;
+  const cBar = (c1 + c2) / 2;
+  const g = 0.5 * (1 - Math.sqrt(pow7(cBar) / (pow7(cBar) + pow7(25))));
 
-  const g = 0.5 * (1 - Math.sqrt((cMean ** 7) / ((cMean ** 7) + 25 ** 7)));
-  const a1Prime = (1 + g) * colourA.a;
-  const a2Prime = (1 + g) * colourB.a;
-  const c1Prime = Math.hypot(a1Prime, colourA.b);
-  const c2Prime = Math.hypot(a2Prime, colourB.b);
+  const a1 = (1 + g) * colourA.a;
+  const a2 = (1 + g) * colourB.a;
+  const c1p = Math.hypot(a1, colourA.b);
+  const c2p = Math.hypot(a2, colourB.b);
 
-  const h1Prime = c1Prime === 0 ? 0 : (Math.atan2(colourA.b, a1Prime) * 180 / Math.PI + 360) % 360;
-  const h2Prime = c2Prime === 0 ? 0 : (Math.atan2(colourB.b, a2Prime) * 180 / Math.PI + 360) % 360;
+  const hue = (b: number, a: number) => {
+    if (a === 0 && b === 0) return 0;
+    const h = Math.atan2(b, a) * deg;
+    return h < 0 ? h + 360 : h;
+  };
+  const h1p = hue(colourA.b, a1);
+  const h2p = hue(colourB.b, a2);
 
-  const hDiff = Math.abs(h2Prime - h1Prime);
-  const deltaHPrime =
-    hDiff <= 180
-      ? h2Prime - h1Prime
-      : h2Prime <= h1Prime
-        ? h2Prime - h1Prime + 360
-        : h2Prime - h1Prime - 360;
+  const chromaProduct = c1p * c2p;
 
-  const deltaLP = colourB.l - colourA.l;
-  const deltaCP = c2Prime - c1Prime;
-  const deltaHP = 2 * Math.sqrt(c1Prime * c2Prime) * Math.sin((deltaHPrime * degToRad) / 2);
+  const dLp = colourB.l - colourA.l;
+  const dCp = c2p - c1p;
 
-  const hMeanPrime =
-    (Math.abs(h1Prime - h2Prime) > 180)
-      ? (h1Prime + h2Prime + 360) / 2
-      : (h1Prime + h2Prime) / 2;
+  let dhp = 0;
+  if (chromaProduct !== 0) {
+    dhp = h2p - h1p;
+    if (dhp > 180) dhp -= 360;
+    else if (dhp < -180) dhp += 360;
+  }
+  const dHp = 2 * Math.sqrt(chromaProduct) * Math.sin((dhp * rad) / 2);
 
-  const t = 1
-    - 0.17 * Math.cos((hMeanPrime - 30) * degToRad)
-    + 0.24 * Math.cos(2 * hMeanPrime * degToRad)
-    + 0.32 * Math.cos((3 * hMeanPrime + 6) * degToRad)
-    - 0.2 * Math.cos((4 * hMeanPrime - 63) * degToRad);
+  const lBarP = (colourA.l + colourB.l) / 2;
+  const cBarP = (c1p + c2p) / 2;
 
-  const deltaTheta = 30 * Math.exp(-(((hMeanPrime - 275) / 25) ** 2));
-  const rt = -2 * Math.sqrt((cMean ** 7) / ((cMean ** 7) + 25 ** 7)) * Math.sin(2 * deltaTheta * degToRad);
+  let hBarP = h1p + h2p;
+  if (chromaProduct !== 0) {
+    if (Math.abs(h1p - h2p) <= 180) hBarP /= 2;
+    else if (h1p + h2p < 360) hBarP = (hBarP + 360) / 2;
+    else hBarP = (hBarP - 360) / 2;
+  }
 
-  const sl = 1 + ((0.015 * (lMean - 50) ** 2) / Math.sqrt(20 + (lMean - 50) ** 2));
-  const sc = 1 + 0.045 * cMean;
-  const sh = 1 + 0.015 * cMean * t;
+  const t =
+    1 -
+    0.17 * Math.cos((hBarP - 30) * rad) +
+    0.24 * Math.cos(2 * hBarP * rad) +
+    0.32 * Math.cos((3 * hBarP + 6) * rad) -
+    0.2 * Math.cos((4 * hBarP - 63) * rad);
 
-  const deltaL = deltaLP / sl;
-  const deltaC = deltaCP / sc;
-  const deltaH = deltaHP / sh;
+  const dTheta = 30 * Math.exp(-(((hBarP - 275) / 25) ** 2));
+  const rc = 2 * Math.sqrt(pow7(cBarP) / (pow7(cBarP) + pow7(25)));
+  const rt = -Math.sin(2 * dTheta * rad) * rc;
 
-  return Math.sqrt(deltaL ** 2 + deltaC ** 2 + deltaH ** 2 + rt * deltaC * deltaH);
+  const sl = 1 + (0.015 * (lBarP - 50) ** 2) / Math.sqrt(20 + (lBarP - 50) ** 2);
+  const sc = 1 + 0.045 * cBarP;
+  const sh = 1 + 0.015 * cBarP * t;
+
+  const termL = dLp / sl;
+  const termC = dCp / sc;
+  const termH = dHp / sh;
+
+  return Math.sqrt(termL ** 2 + termC ** 2 + termH ** 2 + rt * termC * termH);
 }
 
 export function sampleAverageColorFromImageData(imageData: ImageData, x: number, y: number, radius = 1): RGB | null {
@@ -297,86 +313,114 @@ export function sampleAverageColorFromImageData(imageData: ImageData, x: number,
   };
 }
 
-export function buildPaletteFromImageData(imageData: ImageData, size = 5): Array<{ hex: string; rgb: RGB; label: string }> {
-  const pixels: RGB[] = [];
-  const sampleStride = Math.max(1, Math.round(Math.sqrt((imageData.width * imageData.height) / 150)));
+export type PaletteSwatch = { hex: string; rgb: RGB; label: string; share: number };
 
-  for (let y = 0; y < imageData.height; y += sampleStride) {
-    for (let x = 0; x < imageData.width; x += sampleStride) {
+function createSeededRandom(seed: number) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Extracts the dominant colours of an image with k-means clustering in Oklab
+ * (so clusters follow perceived difference). Swatches are sorted by how much
+ * of the image they cover, and `share` is that coverage (0-1).
+ */
+export function buildPaletteFromImageData(imageData: ImageData, size = 5): PaletteSwatch[] {
+  const stride = Math.max(1, Math.ceil(Math.sqrt((imageData.width * imageData.height) / 4000)));
+  const samples: RGB[] = [];
+
+  for (let y = 0; y < imageData.height; y += stride) {
+    for (let x = 0; x < imageData.width; x += stride) {
       const index = (y * imageData.width + x) * 4;
-      const alpha = imageData.data[index + 3];
-
-      if (alpha === 0) {
-        continue;
-      }
-
-      const rgb = {
-        r: imageData.data[index],
-        g: imageData.data[index + 1],
-        b: imageData.data[index + 2],
-      };
-
-      const brightness = (rgb.r + rgb.g + rgb.b) / 3;
-      if (brightness > 8 && brightness < 250) {
-        pixels.push(rgb);
-      }
+      if (imageData.data[index + 3] < 16) continue;
+      samples.push({ r: imageData.data[index], g: imageData.data[index + 1], b: imageData.data[index + 2] });
     }
   }
 
-  if (pixels.length === 0) {
-    return Array.from({ length: size }, (_, index) => {
-      const fallback = ["#D9B899", "#A76A4F", "#6B8DA8", "#5E7F5E", "#72614F"][index] ?? "#D9B899";
-      const rgb = hexToRgb(fallback);
-      return { hex: rgbToHex(rgb), rgb, label: getColorName(rgbToHex(rgb)) };
+  if (samples.length === 0) {
+    return ["#D9B899", "#A76A4F", "#6B8DA8", "#5E7F5E", "#72614F"].slice(0, size).map((hex) => {
+      const rgb = hexToRgb(hex);
+      return { hex, rgb, label: getColorName(hex), share: 1 / size };
     });
   }
 
-  const centroids: RGB[] = [pixels[0]];
-  for (const pixel of pixels.slice(1)) {
-    if (centroids.every((centroid) => Math.hypot(pixel.r - centroid.r, pixel.g - centroid.g, pixel.b - centroid.b) > 20)) {
-      centroids.push(pixel);
+  const points = samples.map((rgb) => rgbToOklab(rgb));
+  const count = points.length;
+  const clusterCount = Math.max(1, Math.min(size, count));
+  const random = createSeededRandom(1337);
+  const distance = (p: Oklab, c: Oklab) => (p.l - c.l) ** 2 + (p.a - c.a) ** 2 + (p.b - c.b) ** 2;
+
+  // k-means++ seeding (deterministic, so the same image always gives the same palette)
+  const centers: Oklab[] = [{ ...points[Math.floor(random() * count)] }];
+  const nearest = points.map((point) => distance(point, centers[0]));
+  while (centers.length < clusterCount) {
+    const total = nearest.reduce((sum, value) => sum + value, 0);
+    if (total <= 1e-9) break;
+    let pick = random() * total;
+    let chosen = count - 1;
+    for (let index = 0; index < count; index += 1) {
+      pick -= nearest[index];
+      if (pick <= 0) {
+        chosen = index;
+        break;
+      }
+    }
+    centers.push({ ...points[chosen] });
+    const newest = centers[centers.length - 1];
+    for (let index = 0; index < count; index += 1) {
+      nearest[index] = Math.min(nearest[index], distance(points[index], newest));
     }
   }
 
-  for (let iteration = 0; iteration < 8; iteration += 1) {
-    const buckets = Array.from({ length: centroids.length }, () => ({ count: 0, r: 0, g: 0, b: 0 }));
+  const assignment = new Array<number>(count).fill(0);
+  for (let iteration = 0; iteration < 12; iteration += 1) {
+    const sums = centers.map(() => ({ n: 0, l: 0, a: 0, b: 0 }));
 
-    pixels.forEach((pixel) => {
-      let nearestIndex = 0;
-      let shortestDistance = Number.POSITIVE_INFINITY;
-
-      centroids.forEach((centroid, index) => {
-        const distance = Math.sqrt(
-          (pixel.r - centroid.r) ** 2 +
-          (pixel.g - centroid.g) ** 2 +
-          (pixel.b - centroid.b) ** 2,
-        );
-
-        if (distance < shortestDistance) {
-          shortestDistance = distance;
-          nearestIndex = index;
+    for (let index = 0; index < count; index += 1) {
+      let best = 0;
+      let bestDistance = Number.POSITIVE_INFINITY;
+      for (let c = 0; c < centers.length; c += 1) {
+        const d = distance(points[index], centers[c]);
+        if (d < bestDistance) {
+          bestDistance = d;
+          best = c;
         }
-      });
-
-      buckets[nearestIndex].count += 1;
-      buckets[nearestIndex].r += pixel.r;
-      buckets[nearestIndex].g += pixel.g;
-      buckets[nearestIndex].b += pixel.b;
-    });
-
-    centroids.forEach((centroid, index) => {
-      const bucket = buckets[index];
-      if (bucket.count) {
-        centroid.r = bucket.r / bucket.count;
-        centroid.g = bucket.g / bucket.count;
-        centroid.b = bucket.b / bucket.count;
       }
+      assignment[index] = best;
+      sums[best].n += 1;
+      sums[best].l += points[index].l;
+      sums[best].a += points[index].a;
+      sums[best].b += points[index].b;
+    }
+
+    sums.forEach((sum, c) => {
+      if (sum.n > 0) centers[c] = { l: sum.l / sum.n, a: sum.a / sum.n, b: sum.b / sum.n };
     });
   }
 
-  return centroids
-    .slice(0, size)
-    .map((colour) => ({ hex: rgbToHex(colour), rgb: colour, label: getColorName(rgbToHex(colour)) }));
+  const clusters = centers.map(() => ({ n: 0, r: 0, g: 0, b: 0 }));
+  samples.forEach((rgb, index) => {
+    const cluster = clusters[assignment[index]];
+    cluster.n += 1;
+    cluster.r += rgb.r;
+    cluster.g += rgb.g;
+    cluster.b += rgb.b;
+  });
+
+  return clusters
+    .filter((cluster) => cluster.n > 0)
+    .sort((left, right) => right.n - left.n)
+    .map((cluster) => {
+      const rgb = { r: Math.round(cluster.r / cluster.n), g: Math.round(cluster.g / cluster.n), b: Math.round(cluster.b / cluster.n) };
+      const hex = rgbToHex(rgb);
+      return { hex, rgb, label: getColorName(hex), share: cluster.n / count };
+    });
 }
 
 export function getColorName(hex: string): string {
@@ -430,139 +474,43 @@ export function getContrastColor(hex: string): string {
   return luminance > 0.6 ? '#1C1C1C' : '#F6F2EC';
 }
 
-const srgbToLinear = (value: number) => {
+export function srgbToLinear(value: number): number {
   const normalized = value / 255;
-  return normalized <= 0.04045
-    ? normalized / 12.92
-    : ((normalized + 0.055) / 1.055) ** 2.4;
-};
-
-const linearToSrgb = (value: number) => {
-  const corrected = value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055;
-  return clamp(Math.round(corrected * 255), 0, 255);
-};
-
-function normalizeWeights(weights: number[]) {
-  const total = weights.reduce((sum, weight) => sum + Math.max(weight, 0), 0);
-
-  if (!total) {
-    return weights.map(() => 1 / Math.max(weights.length, 1));
-  }
-
-  return weights.map((weight) => Math.max(weight, 0.01) / total);
+  return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
 }
 
-export function mixPaints(ingredients: { hex: string; quantity: number }[], targetHex?: string) {
+/** Linear light (0-1) to gamma-encoded sRGB (0-1, clamped). Multiply by 255 for an 8-bit value. */
+export function linearToSrgb(value: number): number {
+  const clamped = clamp(value, 0, 1);
+  return clamped <= 0.0031308 ? 12.92 * clamped : 1.055 * clamped ** (1 / 2.4) - 0.055;
+}
+
+/**
+ * Quick additive mix of paints by quantity, done in linear light.
+ * This is the simple "Quick" mode: it does not model pigments (see paint-spectral.ts).
+ */
+export function mixPaints(ingredients: { hex: string; quantity: number }[]) {
   const total = ingredients.reduce((sum, ingredient) => sum + Math.max(ingredient.quantity, 0), 0);
 
   if (!total) {
-    return { hex: '#E9DED0', rgb: { r: 233, g: 222, b: 208 }, breakdown: [] };
+    return { hex: '#E9DED0', rgb: { r: 233, g: 222, b: 208 }, breakdown: [] as { hex: string; quantity: number; proportion: number }[] };
   }
-
-  const baseWeights = ingredients.map((ingredient) => Math.max(ingredient.quantity, 0) / total);
-
-  if (!targetHex) {
-    const linear = { r: 0, g: 0, b: 0 };
-    const breakdown = ingredients.map((ingredient, index) => {
-      const proportion = baseWeights[index] ?? 0;
-      const rgb = hexToRgb(ingredient.hex);
-      const weighted = {
-        r: srgbToLinear(rgb.r) * proportion,
-        g: srgbToLinear(rgb.g) * proportion,
-        b: srgbToLinear(rgb.b) * proportion,
-      };
-
-      linear.r += weighted.r;
-      linear.g += weighted.g;
-      linear.b += weighted.b;
-
-      return {
-        ...ingredient,
-        proportion,
-      };
-    });
-
-    const mixed = {
-      r: linearToSrgb(linear.r),
-      g: linearToSrgb(linear.g),
-      b: linearToSrgb(linear.b),
-    };
-
-    return {
-      hex: rgbToHex(mixed),
-      rgb: mixed,
-      breakdown,
-    };
-  }
-
-  const target = hexToRgb(targetHex);
-  const targetHsl = rgbToHsl(target);
-
-  const similarityWeights = ingredients.map((ingredient, index) => {
-    const rgb = hexToRgb(ingredient.hex);
-    const ingredientHsl = rgbToHsl(rgb);
-
-    const rgbDistance = Math.sqrt(
-      (target.r - rgb.r) ** 2 +
-      (target.g - rgb.g) ** 2 +
-      (target.b - rgb.b) ** 2,
-    );
-
-    const hueDelta = Math.min(
-      Math.abs(ingredientHsl.h - targetHsl.h),
-      360 - Math.abs(ingredientHsl.h - targetHsl.h),
-    );
-
-    const lightnessDelta = Math.abs(ingredientHsl.l - targetHsl.l);
-    const saturationDelta = Math.abs(ingredientHsl.s - targetHsl.s);
-
-    const perceptualMatch = 1 - rgbDistance / 441.67;
-    const hueMatch = 1 - hueDelta / 180;
-    const lightnessMatch = 1 - lightnessDelta / 100;
-    const saturationMatch = 1 - saturationDelta / 100;
-
-    const base = baseWeights[index] ?? 0;
-
-    return base * (
-      0.7 +
-      perceptualMatch * 1.8 +
-      hueMatch * 1.25 +
-      lightnessMatch * 0.9 +
-      saturationMatch * 0.7
-    );
-  });
-
-  const weights = normalizeWeights(similarityWeights);
 
   const linear = { r: 0, g: 0, b: 0 };
-  const breakdown = ingredients.map((ingredient, index) => {
-    const proportion = weights[index] ?? 0;
+  const breakdown = ingredients.map((ingredient) => {
+    const proportion = Math.max(ingredient.quantity, 0) / total;
     const rgb = hexToRgb(ingredient.hex);
-    const weighted = {
-      r: srgbToLinear(rgb.r) * proportion,
-      g: srgbToLinear(rgb.g) * proportion,
-      b: srgbToLinear(rgb.b) * proportion,
-    };
-
-    linear.r += weighted.r;
-    linear.g += weighted.g;
-    linear.b += weighted.b;
-
-    return {
-      ...ingredient,
-      proportion,
-    };
+    linear.r += srgbToLinear(rgb.r) * proportion;
+    linear.g += srgbToLinear(rgb.g) * proportion;
+    linear.b += srgbToLinear(rgb.b) * proportion;
+    return { ...ingredient, proportion };
   });
 
   const mixed = {
-    r: linearToSrgb(linear.r),
-    g: linearToSrgb(linear.g),
-    b: linearToSrgb(linear.b),
+    r: Math.round(linearToSrgb(linear.r) * 255),
+    g: Math.round(linearToSrgb(linear.g) * 255),
+    b: Math.round(linearToSrgb(linear.b) * 255),
   };
 
-  return {
-    hex: rgbToHex(mixed),
-    rgb: mixed,
-    breakdown,
-  };
+  return { hex: rgbToHex(mixed), rgb: mixed, breakdown };
 }

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, ImageUp, Palette, Plus, Trash2 } from "lucide-react";
 import {
   buildPaletteFromImageData,
+  deltaE2000,
   getColorName,
   hexToRgb,
   mixPaints,
@@ -13,25 +14,35 @@ import {
   rgbToOklab,
   sampleAverageColorFromImageData,
   type PaintIngredient,
+  type PaletteSwatch,
 } from "@/lib/color-science";
-import { createEstimatedPaintDefinition, searchPaintRecipes } from "@/lib/paint-spectral";
+import {
+  createEstimatedPaintDefinition,
+  describeDeltaE,
+  predictSpectralMix,
+  roundPercentages,
+  searchPaintRecipes,
+  type RecipeCandidate,
+} from "@/lib/paint-spectral";
 
 const starterPalette = [
-  { name: "Titanium White", hex: "#F6F2ED" },
-  { name: "Ivory Black", hex: "#1E1B1A" },
-  { name: "Cadmium Red", hex: "#C5462D" },
-  { name: "Alizarin Crimson", hex: "#A62639" },
-  { name: "Cadmium Yellow", hex: "#E9B630" },
-  { name: "Yellow Ochre", hex: "#C79A45" },
-  { name: "Ultramarine Blue", hex: "#2D4D9C" },
-  { name: "Cerulean Blue", hex: "#4E8CC7" },
-  { name: "Phthalo Blue", hex: "#1C5AA6" },
-  { name: "Burnt Sienna", hex: "#A85535" },
-  { name: "Burnt Umber", hex: "#6A3D2B" },
-  { name: "Raw Umber", hex: "#6D5B42" },
-  { name: "Sap Green", hex: "#5E7B47" },
-  { name: "Viridian", hex: "#2B7A62" },
+  { id: "titanium-white", name: "Titanium White", hex: "#F6F2ED" },
+  { id: "ivory-black", name: "Ivory Black", hex: "#1E1B1A" },
+  { id: "cadmium-red", name: "Cadmium Red", hex: "#C5462D" },
+  { id: "alizarin-crimson", name: "Alizarin Crimson", hex: "#A62639" },
+  { id: "cadmium-yellow", name: "Cadmium Yellow", hex: "#E9B630" },
+  { id: "yellow-ochre", name: "Yellow Ochre", hex: "#C79A45" },
+  { id: "ultramarine-blue", name: "Ultramarine Blue", hex: "#2D4D9C" },
+  { id: "cerulean-blue", name: "Cerulean Blue", hex: "#4E8CC7" },
+  { id: "phthalo-blue", name: "Phthalo Blue", hex: "#1C5AA6" },
+  { id: "burnt-sienna", name: "Burnt Sienna", hex: "#A85535" },
+  { id: "burnt-umber", name: "Burnt Umber", hex: "#6A3D2B" },
+  { id: "raw-umber", name: "Raw Umber", hex: "#6D5B42" },
+  { id: "sap-green", name: "Sap Green", hex: "#5E7B47" },
+  { id: "viridian", name: "Viridian", hex: "#2B7A62" },
 ];
+
+const starterHexes = new Set(starterPalette.map((paint) => paint.hex.toUpperCase()));
 
 function loadImage(src: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
@@ -40,6 +51,30 @@ function loadImage(src: string) {
     image.onerror = () => reject(new Error("Unable to load the image."));
     image.src = src;
   });
+}
+
+/**
+ * Maps a click to a canvas pixel. The canvas is drawn with `object-contain`, so when the image's
+ * aspect ratio differs from the box there is empty letterbox space that must not count.
+ */
+function getCanvasPoint(canvas: HTMLCanvasElement, event: React.MouseEvent<HTMLCanvasElement>) {
+  const rect = canvas.getBoundingClientRect();
+  const scale = Math.min(rect.width / canvas.width, rect.height / canvas.height);
+  const drawnWidth = canvas.width * scale;
+  const drawnHeight = canvas.height * scale;
+  const offsetX = (rect.width - drawnWidth) / 2;
+  const offsetY = (rect.height - drawnHeight) / 2;
+
+  const localX = event.clientX - rect.left - offsetX;
+  const localY = event.clientY - rect.top - offsetY;
+  if (localX < 0 || localY < 0 || localX >= drawnWidth || localY >= drawnHeight) {
+    return null;
+  }
+
+  return {
+    x: Math.min(canvas.width - 1, Math.floor((localX / drawnWidth) * canvas.width)),
+    y: Math.min(canvas.height - 1, Math.floor((localY / drawnHeight) * canvas.height)),
+  };
 }
 
 function createColourState(hex: string) {
@@ -61,13 +96,14 @@ function createColourState(hex: string) {
 export default function ColourStudioClient() {
   const [sourceUrl, setSourceUrl] = useState<string | null>(null);
   const [selectedColour, setSelectedColour] = useState(createColourState("#A65D3D"));
-  const [palette, setPalette] = useState<{ hex: string; rgb: { r: number; g: number; b: number }; label: string }[]>([]);
+  const [palette, setPalette] = useState<PaletteSwatch[]>([]);
+  const [enabledPaints, setEnabledPaints] = useState<string[]>(starterPalette.map((paint) => paint.id));
   const [targetHex, setTargetHex] = useState("#C38757");
   const [sampleRadius, setSampleRadius] = useState(0);
   const [mixIngredients, setMixIngredients] = useState<PaintIngredient[]>([
-    { id: "1", name: "Titanium White", hex: "#F6F2ED", quantity: 50 },
-    { id: "2", name: "Alizarin Crimson", hex: "#A62639", quantity: 30 },
-    { id: "3", name: "Cadmium Yellow", hex: "#E9B630", quantity: 20 },
+    { id: "titanium-white", name: "Titanium White", hex: "#F6F2ED", quantity: 50 },
+    { id: "alizarin-crimson", name: "Alizarin Crimson", hex: "#A62639", quantity: 30 },
+    { id: "cadmium-yellow", name: "Cadmium Yellow", hex: "#E9B630", quantity: 20 },
   ]);
   const [copied, setCopied] = useState<string | null>(null);
   const [status, setStatus] = useState("Upload an image and click a pixel to pick a colour.");
@@ -122,26 +158,31 @@ export default function ColourStudioClient() {
       return;
     }
 
+    if (sourceUrl) URL.revokeObjectURL(sourceUrl);
     const url = URL.createObjectURL(file);
     setSourceUrl(url);
     setStatus(`${file.name} uploaded. Click the image to pick a colour.`);
+    event.target.value = "";
   };
 
   const handlePickColour = (event: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const rect = canvas.getBoundingClientRect();
-    const x = Math.min(canvas.width - 1, Math.max(0, ((event.clientX - rect.left) / rect.width) * canvas.width));
-    const y = Math.min(canvas.height - 1, Math.max(0, ((event.clientY - rect.top) / rect.height) * canvas.height));
+    const point = getCanvasPoint(canvas, event);
+    if (!point) return;
 
-    const context = canvas.getContext("2d");
+    const context = canvas.getContext("2d", { willReadFrequently: true });
     if (!context) return;
 
     const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
-    const sample = sampleAverageColorFromImageData(imageData, x, y, sampleRadius === 0 ? 0 : sampleRadius === 1 ? 2 : 7);
-    const rgb = sample ?? { r: 0, g: 0, b: 0 };
-    const hex = rgbToHex(rgb);
+    const sample = sampleAverageColorFromImageData(imageData, point.x, point.y, sampleRadius === 0 ? 0 : sampleRadius === 1 ? 2 : 7);
+    if (!sample) {
+      setStatus("That spot is transparent. Pick another point.");
+      return;
+    }
+
+    const hex = rgbToHex(sample);
     const next = createColourState(hex);
     setSelectedColour(next);
     setTargetHex(hex);
@@ -171,7 +212,7 @@ export default function ColourStudioClient() {
     setMixIngredients((prev) => [
       ...prev,
       {
-        id: `${Date.now()}`,
+        id: `custom-${Date.now()}`,
         name: `Custom ${prev.length + 1}`,
         hex: "#DDAA6A",
         quantity: 15,
@@ -179,19 +220,47 @@ export default function ColourStudioClient() {
     ]);
   };
 
-  const totalQuantity = mixIngredients.reduce((sum, item) => sum + Math.max(item.quantity, 0), 0);
-  const simulatedMix = mixPaints(
-    mixIngredients.map((paint) => ({ hex: paint.hex, quantity: paint.quantity })),
-    targetHex,
+  const togglePaint = (id: string) => {
+    setEnabledPaints((prev) => (prev.includes(id) ? prev.filter((entry) => entry !== id) : [...prev, id]));
+  };
+
+  const loadRecipe = (recipe: RecipeCandidate) => {
+    setMixIngredients(
+      recipe.recipe.map((entry, index) => ({
+        id: entry.paint.id,
+        name: entry.paint.name,
+        hex: entry.paint.hex,
+        quantity: recipe.percentages[index],
+      })),
+    );
+  };
+
+  // --- Recipe search: every enabled paint in the box, plus any custom paints added to the mixer ---
+  const deferredTarget = useDeferredValue(targetHex);
+  const customPaints = mixIngredients.filter((ingredient) => !starterHexes.has(ingredient.hex.toUpperCase()));
+  const paintBoxSpec = JSON.stringify([
+    ...starterPalette.filter((paint) => enabledPaints.includes(paint.id)),
+    ...customPaints.map(({ id, name, hex }) => ({ id, name, hex })),
+  ]);
+
+  const recipes = useMemo(() => {
+    const box = JSON.parse(paintBoxSpec) as { id: string; name: string; hex: string }[];
+    const paints = box.map((paint) => createEstimatedPaintDefinition(paint.id, paint.name, "Studio Palette", "oil", paint.hex));
+    return searchPaintRecipes(paints, deferredTarget, 3, 5).slice(0, 3);
+  }, [paintBoxSpec, deferredTarget]);
+  const isSearching = deferredTarget !== targetHex;
+
+  // --- Mixer: predicts the colour of the quantities set below (this is what the sliders control) ---
+  const quantities = mixIngredients.map((ingredient) => Math.max(ingredient.quantity, 0));
+  const mixPercentages = roundPercentages(quantities);
+  const spectralMix = predictSpectralMix(
+    mixIngredients.map((ingredient) => createEstimatedPaintDefinition(ingredient.id, ingredient.name, "Studio Palette", "oil", ingredient.hex)),
+    quantities,
   );
-  const candidatePaints = mixIngredients.map((ingredient) =>
-    createEstimatedPaintDefinition(ingredient.id, ingredient.name, "Studio Palette", "oil", ingredient.hex),
-  );
-  const recipeCandidates = searchPaintRecipes(candidatePaints, targetHex, 3, 10);
-  const topRecipes = recipeCandidates.slice(0, 3);
-  const activePrediction = mixMode === "approximate" ? simulatedMix.hex : topRecipes[0]?.predictedHex ?? targetHex;
-  const activePredictionLabel =
-    mixMode === "approximate" ? "Approximate digital mix" : topRecipes[0] ? "Top spectral recommendation" : "No spectral match yet";
+  const quickMix = mixPaints(mixIngredients.map((ingredient) => ({ hex: ingredient.hex, quantity: ingredient.quantity })));
+  const mixResultHex = mixMode === "spectral" ? (spectralMix?.hex ?? quickMix.hex) : quickMix.hex;
+  const mixDeltaE = deltaE2000(rgbToLab(hexToRgb(targetHex)), rgbToLab(hexToRgb(mixResultHex)));
+  const bestRecipe = recipes[0];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
@@ -199,14 +268,14 @@ export default function ColourStudioClient() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#7a685d]">Colour Studio</p>
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[#201b1a]">Discover and mix colour</h1>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#201b1a] sm:text-3xl">Discover and mix colour</h1>
           </div>
           <div className="flex gap-2">
-            <button onClick={() => inputRef.current?.click()} className="inline-flex items-center gap-2 rounded-xl border border-[#d4b391] bg-[#f1e6d9] px-3 py-2 text-sm font-medium text-[#2a231f]">
+            <button onClick={() => inputRef.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#d4b391] bg-[#f1e6d9] px-3 py-2 text-sm font-medium text-[#2a231f]">
               <ImageUp className="h-4 w-4" />
               Upload image
             </button>
-            <button onClick={addIngredient} className="inline-flex items-center gap-2 rounded-xl bg-[#2f2421] px-3 py-2 text-sm font-medium text-[#f5f1ed]">
+            <button onClick={addIngredient} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#2f2421] px-3 py-2 text-sm font-medium text-[#f5f1ed]">
               <Plus className="h-4 w-4" />
               Add paint
             </button>
@@ -214,7 +283,7 @@ export default function ColourStudioClient() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.15fr,0.85fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         <section className="space-y-4 rounded-2xl border border-[#e5d8c6] bg-[#f8f4f0] p-4 shadow-sm">
           <div className="rounded-xl border border-dashed border-[#d6c0a7] bg-[#faf7f3] p-4 text-center">
             <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleUpload} />
@@ -223,14 +292,14 @@ export default function ColourStudioClient() {
 
           {sourceUrl ? (
             <div className="space-y-3">
-              <div className="h-[360px] overflow-hidden rounded-2xl border border-[#e0d0bb] bg-[#f3eee8]">
+              <div className="h-[300px] overflow-hidden rounded-2xl border border-[#e0d0bb] bg-[#f3eee8] sm:h-[360px]">
                 <canvas ref={canvasRef} onClick={handlePickColour} className="h-full w-full cursor-crosshair object-contain" />
               </div>
 
               <div className="rounded-xl border border-[#e5d7c6] bg-[#fffdfb] p-4">
                 <div className="mb-3 flex items-center justify-between">
                   <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7b6055]">Selected colour</div>
-                  <button onClick={() => copyValue(selectedColour.hex)} className="inline-flex items-center gap-2 rounded-lg border border-[#d9c7b5] bg-[#f6efe7] px-2 py-1 text-xs font-medium text-[#382d2a]">
+                  <button onClick={() => copyValue(selectedColour.hex)} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#d9c7b5] bg-[#f6efe7] px-3 py-2 text-xs font-medium text-[#382d2a]">
                     {copied === selectedColour.hex ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     Copy HEX
                   </button>
@@ -244,6 +313,12 @@ export default function ColourStudioClient() {
                     <div><span className="font-medium">Name:</span> {selectedColour.label}</div>
                   </div>
                 </div>
+                <a
+                  href="#recipe-finder"
+                  className="mt-4 flex min-h-11 items-center justify-center rounded-xl bg-[#2f2421] px-4 py-2 text-sm font-medium text-[#f5f1ed] lg:hidden"
+                >
+                  See how to mix this colour ↓
+                </a>
               </div>
             </div>
           ) : (
@@ -289,7 +364,7 @@ export default function ColourStudioClient() {
                     <div className="flex items-center justify-between gap-2">
                       <div>
                         <div className="text-xs font-medium text-[#312a29]">{swatch.hex}</div>
-                        <div className="text-[11px] text-[#685d5a]">{swatch.label}</div>
+                        <div className="text-[11px] text-[#685d5a]">{swatch.label} · {Math.max(1, Math.round(swatch.share * 100))}% of image</div>
                       </div>
                       <Copy className="h-3.5 w-3.5 text-[#625553]" />
                     </div>
@@ -303,101 +378,163 @@ export default function ColourStudioClient() {
             </div>
           </div>
 
+          <div id="recipe-finder" className="rounded-2xl border border-[#e5d8c6] bg-[#f8f4f0] p-4 shadow-sm">
+            <div className="mb-3 flex items-center justify-between">
+              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7a645c]">Recipe finder</div>
+              {isSearching ? <div className="text-[11px] text-[#7a685d]">Searching…</div> : null}
+            </div>
+
+            <div className="mb-3 grid grid-cols-2 gap-3">
+              <div className="rounded-xl border border-[#e5d6c7] bg-[#fffdfb] p-3">
+                <div className="mb-2 flex items-center justify-between text-[11px] uppercase tracking-[0.15em] text-[#776c66]">
+                  <span>Target</span>
+                  <button onClick={() => copyValue(targetHex)} className="-my-2 inline-flex min-h-10 items-center gap-1 px-1 text-[#4d403d]">
+                    {copied === targetHex ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    {targetHex}
+                  </button>
+                </div>
+                <div className="h-14 rounded-lg border border-[#e3d4c4]" style={{ background: targetHex }} />
+                <div className="mt-2 flex items-center justify-between gap-2 text-xs text-[#3a312f]">
+                  <span>{createColourState(targetHex).label}</span>
+                  <input
+                    type="color"
+                    aria-label="Choose target colour"
+                    value={targetHex.toLowerCase()}
+                    onChange={(event) => {
+                      setTargetHex(event.target.value.toUpperCase());
+                      setSelectedColour(createColourState(event.target.value));
+                    }}
+                    className="h-10 w-11 shrink-0 rounded border border-[#d7c1a4] bg-white p-0"
+                  />
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[#e5d6c7] bg-[#fffdfb] p-3">
+                <div className="mb-2 flex items-center justify-between text-[11px] uppercase tracking-[0.15em] text-[#776c66]">
+                  <span>Best mix</span>
+                  <span className="text-[#4d403d]">{bestRecipe?.predictedHex ?? "—"}</span>
+                </div>
+                <div className="h-14 rounded-lg border border-[#e3d4c4]" style={{ background: bestRecipe?.predictedHex ?? "#EFE8E0" }} />
+                <div className="mt-2 text-xs text-[#3a312f]">
+                  {bestRecipe ? `${describeDeltaE(bestRecipe.deltaE)} · ΔE ${bestRecipe.deltaE.toFixed(1)}` : "Select at least one paint"}
+                </div>
+              </div>
+            </div>
+
+            {recipes.length > 0 ? (
+              <div className="space-y-2 text-sm text-[#372f2d]">
+                {recipes.map((recipe, recipeIndex) => {
+                  const partsAreFaithful = recipe.recipe.length > 1 && recipe.partsDeltaE <= recipe.deltaE + 1.5;
+                  return (
+                    <div key={recipe.recipe.map((entry) => entry.paint.id).join("|")} className="rounded-xl border border-[#ead7c4] bg-[#fffdfb] p-3">
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#6a5f5b]">
+                          {recipeIndex === 0 ? "Best recipe" : `Alternative ${recipeIndex}`}
+                        </div>
+                        <div className="flex items-center gap-2 text-[11px] text-[#655d5a]">
+                          <span className="h-4 w-4 rounded border border-[#e3d4c4]" style={{ background: recipe.predictedHex }} />
+                          ΔE {recipe.deltaE.toFixed(1)}
+                        </div>
+                      </div>
+
+                      <div className="mb-2 flex h-3 overflow-hidden rounded-full border border-[#e3d4c4]">
+                        {recipe.recipe.map((entry, index) => (
+                          <div key={entry.paint.id} style={{ background: entry.paint.hex, width: `${recipe.percentages[index]}%` }} title={`${entry.paint.name} ${recipe.percentages[index]}%`} />
+                        ))}
+                      </div>
+
+                      <ul className="space-y-1">
+                        {recipe.recipe.map((entry, index) => (
+                          <li key={entry.paint.id} className="flex items-center gap-2">
+                            <span className="h-3.5 w-3.5 shrink-0 rounded border border-[#e3d4c4]" style={{ background: entry.paint.hex }} />
+                            <span className="flex-1">{entry.paint.name}</span>
+                            <span className="font-medium tabular-nums">{recipe.percentages[index]}%</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      {partsAreFaithful ? (
+                        <div className="mt-2 text-[11px] text-[#655d5a]">
+                          Easy measuring: <span className="font-medium">{recipe.parts.join(" : ")}</span> parts
+                          {recipe.partsDeltaE > recipe.deltaE + 0.3 ? ` (ΔE ${recipe.partsDeltaE.toFixed(1)})` : ""}
+                        </div>
+                      ) : null}
+
+                      <button
+                        onClick={() => loadRecipe(recipe)}
+                        className="mt-3 min-h-11 w-full rounded-lg border border-[#d4b391] bg-[#f1e6d9] px-3 py-2 text-sm font-medium text-[#2a231f] sm:w-auto"
+                      >
+                        Load into mixer
+                      </button>
+                    </div>
+                  );
+                })}
+                <p className="text-[10px] uppercase tracking-[0.12em] text-[#7a645c]">
+                  Percentages are by volume. Pigment spectra are estimated from on-screen colour, so treat the recipe as a starting point and adjust on the palette.
+                </p>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-[#decab0] bg-[#faf7f4] p-4 text-sm text-[#5f5450]">
+                Turn on at least one paint in your paint box below to get a recipe.
+              </div>
+            )}
+          </div>
+
           <div className="rounded-2xl border border-[#e5d8c6] bg-[#f8f4f0] p-4 shadow-sm">
             <div className="mb-3 flex items-center justify-between">
               <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7a645c]">Virtual paint mixer</div>
-              <div className="flex items-center gap-2 rounded-full border border-[#d9c6b3] bg-[#f5eadb] p-1 text-[10px] font-medium uppercase tracking-[0.15em] text-[#4a3a36]">
+              <div className="flex items-center gap-1 rounded-full border border-[#d9c6b3] bg-[#f5eadb] p-1 text-[10px] font-medium uppercase tracking-[0.15em] text-[#4a3a36]">
                 <button
                   type="button"
                   onClick={() => setMixMode("approximate")}
-                  className={`rounded-full px-2 py-1 transition ${mixMode === "approximate" ? "bg-[#fffdfb] text-[#2e2523] shadow-sm" : "text-[#655b57]"}`}
+                  className={`min-h-9 rounded-full px-3 py-2 transition ${mixMode === "approximate" ? "bg-[#fffdfb] text-[#2e2523] shadow-sm" : "text-[#655b57]"}`}
                 >
                   Quick
                 </button>
                 <button
                   type="button"
                   onClick={() => setMixMode("spectral")}
-                  className={`rounded-full px-2 py-1 transition ${mixMode === "spectral" ? "bg-[#fffdfb] text-[#2e2523] shadow-sm" : "text-[#655b57]"}`}
+                  className={`min-h-9 rounded-full px-3 py-2 transition ${mixMode === "spectral" ? "bg-[#fffdfb] text-[#2e2523] shadow-sm" : "text-[#655b57]"}`}
                 >
                   Spectral
                 </button>
               </div>
             </div>
 
-            <div className="mb-4 space-y-3">
-              <div className="rounded-xl border border-[#e5d6c7] bg-[#fffdfb] p-3">
-                <div className="mb-2 flex items-center justify-between text-xs uppercase tracking-[0.15em] text-[#776c66]">
-                  <span>Target</span>
-                  <button onClick={() => copyValue(targetHex)} className="inline-flex items-center gap-1 text-[#4d403d]">
-                    {copied === targetHex ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                    {targetHex}
-                  </button>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="h-12 w-12 rounded-xl border border-[#e3d4c4]" style={{ background: targetHex }} />
-                  <div className="flex-1 text-sm text-[#3a312f]">{createColourState(targetHex).label}</div>
+            <div className="mb-4 rounded-xl border border-[#e5d6c7] bg-[#fffdfb] p-3">
+              <div className="mb-2 flex items-center justify-between text-xs uppercase tracking-[0.15em] text-[#776c66]">
+                <span>Result of your mix</span>
+                <button onClick={() => copyValue(mixResultHex)} className="-my-2 inline-flex min-h-10 items-center gap-1 px-1 text-[#4d403d]">
+                  {copied === mixResultHex ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {mixResultHex}
+                </button>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="h-12 w-12 rounded-xl border border-[#e3d4c4]" style={{ background: mixResultHex }} />
+                <div className="h-12 w-12 rounded-xl border border-[#e3d4c4]" style={{ background: targetHex }} title="Target" />
+                <div className="flex-1 text-sm text-[#3a312f]">
+                  {describeDeltaE(mixDeltaE)}
+                  <div className="text-[11px] text-[#655d5a]">ΔE {mixDeltaE.toFixed(1)} from target · {mixMode === "spectral" ? "pigment model" : "quick RGB blend"}</div>
                 </div>
               </div>
-
-              <div className="rounded-xl border border-[#e5d6c7] bg-[#fffdfb] p-3">
-                <div className="mb-2 flex items-center justify-between text-xs uppercase tracking-[0.15em] text-[#776c66]">
-                  <span>Result</span>
-                  <button onClick={() => copyValue(activePrediction)} className="inline-flex items-center gap-1 text-[#4d403d]">
-                    {copied === activePrediction ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                    {activePrediction}
-                  </button>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="h-12 w-12 rounded-xl border border-[#e3d4c4]" style={{ background: activePrediction }} />
-                  <div className="flex-1 text-sm text-[#3a312f]">{activePredictionLabel}</div>
-                </div>
-              </div>
-
-              {topRecipes.length > 0 ? (
-                <div className="rounded-xl border border-[#d8c5b2] bg-[#f8f3ee] p-3">
-                  <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#685d59]">
-                    Spectral recipe matches
-                  </div>
-                  <div className="mb-2 text-[10px] uppercase tracking-[0.16em] text-[#7a645c]">
-                    Estimated reflectance model • not lab-measured pigment data
-                  </div>
-                  <div className="space-y-2 text-sm text-[#372f2d]">
-                    {topRecipes.map((recipe, index) => (
-                      <div key={`${recipe.predictedHex}-${index}`} className="rounded-lg border border-[#ead7c4] bg-[#fffdfb] p-2">
-                        <div className="font-medium">
-                          {recipe.recipe
-                            .map((entry) => `${entry.paint.name} ${Math.round(entry.proportion * 100)}%`)
-                            .join(" + ")}
-                        </div>
-                        <div className="mt-1 text-[10px] uppercase tracking-[0.12em] text-[#6a5f5b]">
-                          Exact proportions: {recipe.recipe.map((entry) => `${entry.paint.name} ${(entry.proportion * 100).toFixed(0)}%`).join(" • ")}
-                        </div>
-                        <div className="mt-1 text-[11px] text-[#655d5a]">
-                          Predicted {recipe.predictedHex} • ΔE00 {recipe.deltaE.toFixed(1)} • {recipe.source}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
             </div>
 
             <div className="space-y-3">
-              {mixIngredients.map((ingredient) => (
+              {mixIngredients.map((ingredient, index) => (
                 <div key={ingredient.id} className="rounded-xl border border-[#e6d6c7] bg-[#fffdfb] p-3">
                   <div className="mb-2 flex items-center gap-2">
-                    <input type="color" value={ingredient.hex} onChange={(event) => updateIngredient(ingredient.id, "hex", event.target.value)} className="h-10 w-12 rounded-md border border-[#d7c1a4] bg-white p-0" />
-                    <input value={ingredient.name} onChange={(event) => updateIngredient(ingredient.id, "name", event.target.value)} className="w-full rounded-lg border border-[#e6d7ca] bg-[#fbf7f5] px-2 py-1.5 text-sm" />
-                    <button onClick={() => removeIngredient(ingredient.id)} className="rounded-lg border border-[#d8c0ab] p-1.5 text-[#634d43]">
+                    <input type="color" value={ingredient.hex.toLowerCase()} onChange={(event) => updateIngredient(ingredient.id, "hex", event.target.value.toUpperCase())} className="h-10 w-12 shrink-0 rounded-md border border-[#d7c1a4] bg-white p-0" />
+                    <input value={ingredient.name} onChange={(event) => updateIngredient(ingredient.id, "name", event.target.value)} className="min-w-0 w-full rounded-lg border border-[#e6d7ca] bg-[#fbf7f5] px-2 py-2 text-sm" />
+                    <button onClick={() => removeIngredient(ingredient.id)} aria-label={`Remove ${ingredient.name}`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#d8c0ab] text-[#634d43]">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                  <div className="grid grid-cols-[1fr,70px] gap-2">
-                    <input type="range" min={1} max={100} value={ingredient.quantity} onChange={(event) => updateIngredient(ingredient.id, "quantity", Number(event.target.value))} className="w-full accent-[#6d4335]" />
-                    <input type="number" min={1} max={100} value={ingredient.quantity} onChange={(event) => updateIngredient(ingredient.id, "quantity", Number(event.target.value || 0))} className="rounded-lg border border-[#e7d7ca] bg-[#fbf7f5] px-2 py-1.5 text-sm" />
+                  <div className="grid grid-cols-[1fr_70px] gap-2">
+                    <input type="range" min={1} max={100} value={ingredient.quantity} onChange={(event) => updateIngredient(ingredient.id, "quantity", Number(event.target.value))} className="h-10 w-full accent-[#6d4335]" />
+                    <input type="number" min={1} max={100} value={ingredient.quantity} onChange={(event) => updateIngredient(ingredient.id, "quantity", Math.min(100, Math.max(0, Number(event.target.value) || 0)))} className="min-w-0 rounded-lg border border-[#e7d7ca] bg-[#fbf7f5] px-2 py-2 text-sm" />
                   </div>
                   <div className="mt-2 flex justify-between text-[11px] uppercase tracking-[0.15em] text-[#665d5a]">
-                    <span>{Math.round((ingredient.quantity / Math.max(totalQuantity, 1)) * 100)}%</span>
+                    <span>{mixPercentages[index] ?? 0}% of mix</span>
                     <span>{ingredient.hex}</span>
                   </div>
                 </div>
@@ -406,24 +543,28 @@ export default function ColourStudioClient() {
           </div>
 
           <div className="rounded-2xl border border-[#e5d8c6] bg-[#f8f4f0] p-4 shadow-sm">
-            <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#7a645c]">
+            <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#7a645c]">
               <Palette className="h-3.5 w-3.5" />
-              Starter palette
+              Your paint box
             </div>
+            <p className="mb-3 text-[11px] text-[#7a685d]">Recipes only use the paints that are switched on. Turn off any tubes you don&apos;t own.</p>
             <div className="grid grid-cols-2 gap-2">
-              {starterPalette.map((paint) => (
-                <button
-                  key={paint.name}
-                  onClick={() => {
-                    setMixIngredients((prev) => [{ ...prev[0], name: paint.name, hex: paint.hex, quantity: 35 }, ...prev.slice(1)]);
-                    setTargetHex(paint.hex);
-                  }}
-                  className="flex items-center gap-2 rounded-lg border border-[#e5d5c6] bg-[#fffdfb] p-2 text-left text-xs text-[#352d2d]"
-                >
-                  <div className="h-8 w-8 rounded-md border border-[#e2d1bd]" style={{ background: paint.hex }} />
-                  <span>{paint.name}</span>
-                </button>
-              ))}
+              {starterPalette.map((paint) => {
+                const enabled = enabledPaints.includes(paint.id);
+                return (
+                  <button
+                    key={paint.id}
+                    type="button"
+                    aria-pressed={enabled}
+                    onClick={() => togglePaint(paint.id)}
+                    className={`flex items-center gap-2 rounded-lg border p-2 text-left text-xs text-[#352d2d] transition ${enabled ? "border-[#b88262] bg-[#fffdfb]" : "border-[#e5d5c6] bg-[#f3ede6] opacity-50"}`}
+                  >
+                    <div className="h-8 w-8 shrink-0 rounded-md border border-[#e2d1bd]" style={{ background: paint.hex }} />
+                    <span className="flex-1">{paint.name}</span>
+                    {enabled ? <Check className="h-3.5 w-3.5 shrink-0 text-[#6d4335]" /> : null}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </aside>

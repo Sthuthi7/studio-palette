@@ -22,6 +22,8 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -45,4 +47,31 @@ select {
 canvas {
   display: block;
   max-width: 100%;
+}
+
+/* Remove the double-tap-to-zoom delay on controls. */
+a,
+button,
+input,
+select,
+textarea,
+label {
+  touch-action: manipulation;
+}
+
+/*
+ * iOS Safari zooms the whole page when a text field under 16px is focused.
+ * Keep text-entry controls at 16px on phones (unlayered, so it beats the text-sm utility).
+ */
+@media (max-width: 767px) {
+  input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Anchor jumps (e.g. "View recipe") should clear the sticky header. */
+[id] {
+  scroll-margin-top: 5rem;
 }

@@ -28,25 +28,25 @@ const steps = [
 export default function HomePage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <section className="rounded-[32px] border border-[#e7d9c7] bg-[#f7f1ea] p-6 shadow-sm sm:p-8 lg:p-10">
-        <div className="grid gap-8 lg:grid-cols-[1.2fr,0.8fr] lg:items-center">
+      <section className="rounded-3xl border border-[#e7d9c7] bg-[#f7f1ea] p-5 shadow-sm sm:rounded-[32px] sm:p-8 lg:p-10">
+        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
           <div>
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#ddc1a0] bg-[#f2e5d5] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e433b]">
               <Sparkles className="h-3.5 w-3.5" />
               Your creative companion for traditional painting
             </div>
-            <h1 className="max-w-xl text-4xl font-semibold tracking-tight text-[#1d1a18] sm:text-5xl">
+            <h1 className="max-w-xl text-3xl font-semibold tracking-tight text-[#1d1a18] min-[400px]:text-4xl sm:text-5xl">
               Prepare your references, explore colour and test paint mixtures with clarity.
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-8 text-[#524a46]">
+            <p className="mt-5 max-w-xl text-base leading-7 text-[#524a46] sm:text-lg sm:leading-8">
               Studio Palette helps painters transform ordinary photographs into useful reference material and understand how colours behave before they hit the canvas.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/reference-studio" className="inline-flex items-center gap-2 rounded-xl bg-[#342724] px-5 py-3 font-medium text-[#f9f4f0] transition hover:bg-[#1f1816]">
+              <Link href="/reference-studio" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#342724] px-5 py-3 font-medium text-[#f9f4f0] transition hover:bg-[#1f1816] sm:w-auto">
                 Explore Reference Studio
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="/colour-studio" className="inline-flex items-center gap-2 rounded-xl border border-[#d8c1a4] bg-white px-5 py-3 font-medium text-[#332d2b] transition hover:bg-[#f5eee7]">
+              <Link href="/colour-studio" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#d8c1a4] bg-white px-5 py-3 font-medium text-[#332d2b] transition hover:bg-[#f5eee7] sm:w-auto">
                 Open Colour Studio
               </Link>
             </div>

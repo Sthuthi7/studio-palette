@@ -185,21 +185,21 @@ export default function ReferenceStudioClient() {
         return (
           <label className="space-y-2 text-sm text-[#483d39]">
             <span className="flex items-center justify-between"><strong>Tonal levels</strong><span>{settings.toneLevels}</span></span>
-            <input type="range" min={3} max={7} step={2} value={settings.toneLevels} onChange={(event) => updateSetting("toneLevels", Number(event.target.value))} className="w-full accent-[#5b4038]" />
+            <input type="range" min={3} max={7} step={2} value={settings.toneLevels} onChange={(event) => updateSetting("toneLevels", Number(event.target.value))} className="h-10 w-full accent-[#5b4038]" />
           </label>
         );
       case "colorBlocking":
         return (
           <label className="space-y-2 text-sm text-[#483d39]">
             <span className="flex items-center justify-between"><strong>Colour count</strong><span>{settings.colourLevels}</span></span>
-            <input type="range" min={4} max={16} step={2} value={settings.colourLevels} onChange={(event) => updateSetting("colourLevels", Number(event.target.value))} className="w-full accent-[#5b4038]" />
+            <input type="range" min={4} max={16} step={2} value={settings.colourLevels} onChange={(event) => updateSetting("colourLevels", Number(event.target.value))} className="h-10 w-full accent-[#5b4038]" />
           </label>
         );
       case "posterize":
         return (
           <label className="space-y-2 text-sm text-[#483d39]">
             <span className="flex items-center justify-between"><strong>Posterize levels</strong><span>{settings.posterizeLevels}</span></span>
-            <input type="range" min={3} max={12} step={1} value={settings.posterizeLevels} onChange={(event) => updateSetting("posterizeLevels", Number(event.target.value))} className="w-full accent-[#5b4038]" />
+            <input type="range" min={3} max={12} step={1} value={settings.posterizeLevels} onChange={(event) => updateSetting("posterizeLevels", Number(event.target.value))} className="h-10 w-full accent-[#5b4038]" />
           </label>
         );
       case "outline":
@@ -207,11 +207,11 @@ export default function ReferenceStudioClient() {
           <>
             <label className="space-y-2 text-sm text-[#483d39]">
               <span className="flex items-center justify-between"><strong>Edge sensitivity</strong><span>{settings.edgeSensitivity.toFixed(1)}</span></span>
-              <input type="range" min={0.5} max={2.5} step={0.1} value={settings.edgeSensitivity} onChange={(event) => updateSetting("edgeSensitivity", Number(event.target.value))} className="w-full accent-[#5b4038]" />
+              <input type="range" min={0.5} max={2.5} step={0.1} value={settings.edgeSensitivity} onChange={(event) => updateSetting("edgeSensitivity", Number(event.target.value))} className="h-10 w-full accent-[#5b4038]" />
             </label>
             <label className="space-y-2 text-sm text-[#483d39]">
               <span className="flex items-center justify-between"><strong>Line thickness</strong><span>{settings.lineThickness}</span></span>
-              <input type="range" min={1} max={4} step={1} value={settings.lineThickness} onChange={(event) => updateSetting("lineThickness", Number(event.target.value))} className="w-full accent-[#5b4038]" />
+              <input type="range" min={1} max={4} step={1} value={settings.lineThickness} onChange={(event) => updateSetting("lineThickness", Number(event.target.value))} className="h-10 w-full accent-[#5b4038]" />
             </label>
           </>
         );
@@ -220,11 +220,11 @@ export default function ReferenceStudioClient() {
           <>
             <label className="space-y-2 text-sm text-[#483d39]">
               <span className="flex items-center justify-between"><strong>Rows</strong><span>{settings.gridRows}</span></span>
-              <input type="range" min={4} max={12} step={1} value={settings.gridRows} onChange={(event) => updateSetting("gridRows", Number(event.target.value))} className="w-full accent-[#5b4038]" />
+              <input type="range" min={4} max={12} step={1} value={settings.gridRows} onChange={(event) => updateSetting("gridRows", Number(event.target.value))} className="h-10 w-full accent-[#5b4038]" />
             </label>
             <label className="space-y-2 text-sm text-[#483d39]">
               <span className="flex items-center justify-between"><strong>Columns</strong><span>{settings.gridColumns}</span></span>
-              <input type="range" min={4} max={16} step={1} value={settings.gridColumns} onChange={(event) => updateSetting("gridColumns", Number(event.target.value))} className="w-full accent-[#5b4038]" />
+              <input type="range" min={4} max={16} step={1} value={settings.gridColumns} onChange={(event) => updateSetting("gridColumns", Number(event.target.value))} className="h-10 w-full accent-[#5b4038]" />
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="space-y-2 text-sm text-[#483d39]">
@@ -233,7 +233,7 @@ export default function ReferenceStudioClient() {
               </label>
               <label className="space-y-2 text-sm text-[#483d39]">
                 <span>Opacity</span>
-                <input type="range" min={0.1} max={1} step={0.05} value={settings.gridOpacity} onChange={(event) => updateSetting("gridOpacity", Number(event.target.value))} className="w-full accent-[#5b4038]" />
+                <input type="range" min={0.1} max={1} step={0.05} value={settings.gridOpacity} onChange={(event) => updateSetting("gridOpacity", Number(event.target.value))} className="h-10 w-full accent-[#5b4038]" />
               </label>
             </div>
           </>
@@ -242,7 +242,7 @@ export default function ReferenceStudioClient() {
         return (
           <label className="space-y-2 text-sm text-[#483d39]">
             <span className="flex items-center justify-between"><strong>Brush intensity</strong><span>{settings.brushIntensity}</span></span>
-            <input type="range" min={10} max={90} step={5} value={settings.brushIntensity} onChange={(event) => updateSetting("brushIntensity", Number(event.target.value))} className="w-full accent-[#5b4038]" />
+            <input type="range" min={10} max={90} step={5} value={settings.brushIntensity} onChange={(event) => updateSetting("brushIntensity", Number(event.target.value))} className="h-10 w-full accent-[#5b4038]" />
           </label>
         );
       default:
@@ -259,30 +259,30 @@ export default function ReferenceStudioClient() {
       <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-[#e3d2ba] bg-[#f9f4ee] p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#7b685f]">Reference Studio</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[#201b1a]">Prepare photos for painting</h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#201b1a] sm:text-3xl">Prepare photos for painting</h1>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button className="inline-flex items-center gap-2 rounded-xl border border-[#d4b391] bg-[#f2e7d9] px-3 py-2 text-sm font-medium text-[#2d241f]" onClick={() => inputRef.current?.click()}>
-            <ImageUp className="h-4 w-4" />
-            Replace Photo
+        <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+          <button className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#d4b391] bg-[#f2e7d9] px-3 py-2 text-sm font-medium text-[#2d241f]" onClick={() => inputRef.current?.click()}>
+            <ImageUp className="hidden h-4 w-4 shrink-0 min-[430px]:block" />
+            <span>Replace<span className="hidden sm:inline">&nbsp;Photo</span></span>
           </button>
-          <button className="inline-flex items-center gap-2 rounded-xl border border-[#d4b391] bg-white px-3 py-2 text-sm font-medium text-[#2d241f]" onClick={resetToOriginal}>
-            <RotateCcw className="h-4 w-4" />
+          <button className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#d4b391] bg-white px-3 py-2 text-sm font-medium text-[#2d241f]" onClick={resetToOriginal}>
+            <RotateCcw className="hidden h-4 w-4 shrink-0 min-[430px]:block" />
             Reset
           </button>
-          <button className="inline-flex items-center gap-2 rounded-xl bg-[#2e221f] px-3 py-2 text-sm font-medium text-[#f5f1ed]" onClick={downloadImage}>
-            <Download className="h-4 w-4" />
+          <button className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#2e221f] px-3 py-2 text-sm font-medium text-[#f5f1ed]" onClick={downloadImage}>
+            <Download className="hidden h-4 w-4 shrink-0 min-[430px]:block" />
             Download
           </button>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[300px,1fr]">
-        <aside className="space-y-4 rounded-2xl border border-[#e5d8c6] bg-[#f6f0ea] p-4 shadow-sm">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[300px_1fr]">
+        <aside className="min-w-0 space-y-4 rounded-2xl border border-[#e5d8c6] bg-[#f6f0ea] p-4 shadow-sm">
           <div className="rounded-xl border border-dashed border-[#d8c2a7] bg-[#fbf8f4] p-3">
-            <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-transparent p-4 text-center">
+            <label className="flex min-h-11 cursor-pointer flex-row items-center justify-center gap-3 rounded-xl border border-transparent p-2 text-left sm:flex-col sm:p-4 sm:text-center">
               <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleUpload} />
-              <ImageUp className="h-8 w-8 text-[#734b3c]" />
+              <ImageUp className="h-6 w-6 shrink-0 text-[#734b3c] sm:h-8 sm:w-8" />
               <div>
                 <div className="text-sm font-medium text-[#2c2421]">Upload image</div>
                 <div className="text-xs text-[#726663]">JPG, PNG or WebP</div>
@@ -292,11 +292,12 @@ export default function ReferenceStudioClient() {
 
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7a6052]">Painting preparation</p>
+            <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
             {filterDefinitions.filter((item) => item.category === "Painting Preparation").map((item) => (
               <button
                 key={item.key}
                 onClick={() => setSelectedFilter(item.key)}
-                className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-sm transition ${
+                className={`flex min-h-11 shrink-0 snap-start items-center justify-between gap-2 whitespace-nowrap rounded-xl border px-3 py-2 text-left text-sm transition lg:w-full ${
                   selectedFilter === item.key
                     ? "border-[#b98362] bg-[#efe1d3] text-[#2b211d]"
                     : "border-[#e3d0ba] bg-white text-[#594b46] hover:bg-[#f8f0ea]"
@@ -306,15 +307,17 @@ export default function ReferenceStudioClient() {
                 <Sparkles className="h-4 w-4" />
               </button>
             ))}
+            </div>
           </div>
 
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7a6052]">Artistic transformations</p>
+            <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
             {filterDefinitions.filter((item) => item.category === "Artistic Transformations").map((item) => (
               <button
                 key={item.key}
                 onClick={() => setSelectedFilter(item.key)}
-                className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-sm transition ${
+                className={`flex min-h-11 shrink-0 snap-start items-center justify-between gap-2 whitespace-nowrap rounded-xl border px-3 py-2 text-left text-sm transition lg:w-full ${
                   selectedFilter === item.key
                     ? "border-[#b98362] bg-[#efe1d3] text-[#2b211d]"
                     : "border-[#e3d0ba] bg-white text-[#594b46] hover:bg-[#f8f0ea]"
@@ -324,12 +327,13 @@ export default function ReferenceStudioClient() {
                 <Wand2 className="h-4 w-4" />
               </button>
             ))}
+            </div>
           </div>
         </aside>
 
-        <section className="space-y-4">
+        <section className="min-w-0 space-y-4">
           <div className="rounded-2xl border border-[#e5d8c6] bg-[#f8f4f0] p-4 shadow-sm">
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-xs uppercase tracking-[0.2em] text-[#7b6358]">Selected effect</p>
                 <h2 className="text-xl font-semibold text-[#201b1a]">{activeFilter.label}</h2>
@@ -343,20 +347,20 @@ export default function ReferenceStudioClient() {
           </div>
 
           <div className="rounded-2xl border border-[#e5d8c6] bg-[#f8f4f0] p-4 shadow-sm">
-            <div className="mb-3 flex items-center justify-between text-sm text-[#534741]">
-              <span>{status}</span>
-              <span>{fileName}</span>
+            <div className="mb-3 flex flex-col gap-1 text-sm text-[#534741] sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              <span className="min-w-0 break-words">{status}</span>
+              <span className="min-w-0 break-all text-xs text-[#7b6a62] sm:text-sm sm:text-[#534741]">{fileName}</span>
             </div>
             {error && <div className="mb-3 rounded-lg border border-[#d5b5a5] bg-[#fff3ee] p-3 text-sm text-[#683f2e]">{error}</div>}
 
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#806e66]">Original</div>
-                <canvas ref={originalCanvasRef} className="h-[320px] w-full rounded-xl border border-[#e3d4c2] bg-[#f4eee8] object-contain" />
+                <canvas ref={originalCanvasRef} className="h-[260px] w-full rounded-xl border border-[#e3d4c2] bg-[#f4eee8] object-contain sm:h-[320px]" />
               </div>
               <div className="space-y-2">
                 <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#806e66]">Processed</div>
-                <canvas ref={processedCanvasRef} className="h-[320px] w-full rounded-xl border border-[#e3d4c2] bg-[#f4eee8] object-contain" />
+                <canvas ref={processedCanvasRef} className="h-[260px] w-full rounded-xl border border-[#e3d4c2] bg-[#f4eee8] object-contain sm:h-[320px]" />
               </div>
             </div>
           </div>
