@@ -11,7 +11,7 @@ import {
   rgbToLab,
   rgbToOklab,
   sampleAverageColorFromImageData,
-} from "./color-science";
+} from "./color-science.ts";
 import {
   createEstimatedPaintDefinition,
   mixSpectralReflectance,
@@ -19,7 +19,7 @@ import {
   reflectanceToRgb,
   roundPercentages,
   searchPaintRecipes,
-} from "./paint-spectral";
+} from "./paint-spectral.ts";
 
 // Node has no ImageData; this is the minimal shape the library functions use.
 class TestImageData {

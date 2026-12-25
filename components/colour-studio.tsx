@@ -264,18 +264,18 @@ export default function ColourStudioClient() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-6 rounded-2xl border border-[#e4d6c7] bg-[#f7f3ee] p-5 shadow-sm">
+      <div className="mb-6 rounded-2xl border border-[#D1DBED] bg-[#F6F9FD] p-5 shadow-sm">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#7a685d]">Colour Studio</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#201b1a] sm:text-3xl">Discover and mix colour</h1>
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#536180]">Colour Studio</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#1E253A] sm:text-3xl">Discover and mix colour</h1>
           </div>
           <div className="flex gap-2">
-            <button onClick={() => inputRef.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#d4b391] bg-[#f1e6d9] px-3 py-2 text-sm font-medium text-[#2a231f]">
+            <button onClick={() => inputRef.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#9AA8C6] bg-[#E3EBF7] px-3 py-2 text-sm font-medium text-[#232B41]">
               <ImageUp className="h-4 w-4" />
               Upload image
             </button>
-            <button onClick={addIngredient} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#2f2421] px-3 py-2 text-sm font-medium text-[#f5f1ed]">
+            <button onClick={addIngredient} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#2F55A8] px-3 py-2 text-sm font-medium text-[#F2F6FC]">
               <Plus className="h-4 w-4" />
               Add paint
             </button>
@@ -284,29 +284,29 @@ export default function ColourStudioClient() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-        <section className="space-y-4 rounded-2xl border border-[#e5d8c6] bg-[#f8f4f0] p-4 shadow-sm">
-          <div className="rounded-xl border border-dashed border-[#d6c0a7] bg-[#faf7f3] p-4 text-center">
+        <section className="space-y-4 rounded-2xl border border-[#D3DDEE] bg-[#F8FAFD] p-4 shadow-sm">
+          <div className="rounded-xl border border-dashed border-[#AEBBD5] bg-[#FCFDFE] p-4 text-center">
             <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleUpload} />
-            <p className="text-sm text-[#554c47]">{status}</p>
+            <p className="text-sm text-[#3D4864]">{status}</p>
           </div>
 
           {sourceUrl ? (
             <div className="space-y-3">
-              <div className="h-[300px] overflow-hidden rounded-2xl border border-[#e0d0bb] bg-[#f3eee8] sm:h-[360px]">
+              <div className="h-[300px] overflow-hidden rounded-2xl border border-[#CAD5E9] bg-[#EDF2FA] sm:h-[360px]">
                 <canvas ref={canvasRef} onClick={handlePickColour} className="h-full w-full cursor-crosshair object-contain" />
               </div>
 
-              <div className="rounded-xl border border-[#e5d7c6] bg-[#fffdfb] p-4">
+              <div className="rounded-xl border border-[#D2DCEE] bg-[#FFFFFF] p-4">
                 <div className="mb-3 flex items-center justify-between">
-                  <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7b6055]">Selected colour</div>
-                  <button onClick={() => copyValue(selectedColour.hex)} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#d9c7b5] bg-[#f6efe7] px-3 py-2 text-xs font-medium text-[#382d2a]">
+                  <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4F5C7B]">Selected colour</div>
+                  <button onClick={() => copyValue(selectedColour.hex)} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#BBC6DE] bg-[#EFF4FB] px-3 py-2 text-xs font-medium text-[#2A324B]">
                     {copied === selectedColour.hex ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     Copy HEX
                   </button>
                 </div>
                 <div className="flex items-center gap-4">
-                  <div className="h-20 w-20 rounded-2xl border border-[#e5d6c4] shadow-inner" style={{ background: selectedColour.hex }} />
-                  <div className="space-y-1 text-sm text-[#352f2d]">
+                  <div className="h-20 w-20 rounded-2xl border border-[#D1DBED] shadow-inner" style={{ background: selectedColour.hex }} />
+                  <div className="space-y-1 text-sm text-[#2A334B]">
                     <div><span className="font-medium">HEX:</span> {selectedColour.hex}</div>
                     <div><span className="font-medium">RGB:</span> {selectedColour.rgb.r}, {selectedColour.rgb.g}, {selectedColour.rgb.b}</div>
                     <div><span className="font-medium">HSL:</span> {selectedColour.hsl.h}°, {selectedColour.hsl.s}%, {selectedColour.hsl.l}%</div>
@@ -315,34 +315,34 @@ export default function ColourStudioClient() {
                 </div>
                 <a
                   href="#recipe-finder"
-                  className="mt-4 flex min-h-11 items-center justify-center rounded-xl bg-[#2f2421] px-4 py-2 text-sm font-medium text-[#f5f1ed] lg:hidden"
+                  className="mt-4 flex min-h-11 items-center justify-center rounded-xl bg-[#2F55A8] px-4 py-2 text-sm font-medium text-[#F2F6FC] lg:hidden"
                 >
                   See how to mix this colour ↓
                 </a>
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-[#d8c3aa] bg-[#faf6f2] p-10 text-center text-[#5b4d48]">
+            <div className="rounded-2xl border border-dashed border-[#B4C0D8] bg-[#FBFCFE] p-10 text-center text-[#3F4A67]">
               No photograph loaded yet.
             </div>
           )}
         </section>
 
         <aside className="space-y-4">
-          <div className="rounded-2xl border border-[#e5d8c6] bg-[#f8f4f0] p-4 shadow-sm">
+          <div className="rounded-2xl border border-[#D3DDEE] bg-[#F8FAFD] p-4 shadow-sm">
             <div className="mb-3 flex items-center justify-between">
-              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7a645c]">Palette extractor</div>
-              <div className="rounded-full border border-[#d9c6b3] bg-[#f5eadb] px-2 py-1 text-xs text-[#4a3a36]">{palette.length} swatches</div>
+              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#515E7D]">Palette extractor</div>
+              <div className="rounded-full border border-[#B9C5DC] bg-[#E8EFF9] px-2 py-1 text-xs text-[#333C56]">{palette.length} swatches</div>
             </div>
             <div className="mb-3">
-              <label htmlFor="sampling-radius" className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7a645c]">
+              <label htmlFor="sampling-radius" className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#515E7D]">
                 Picker sampling
               </label>
               <select
                 id="sampling-radius"
                 value={sampleRadius}
                 onChange={(event) => setSampleRadius(Number(event.target.value))}
-                className="w-full rounded-lg border border-[#e3d4c2] bg-[#fffdfb] px-2 py-2 text-sm text-[#352f2d]"
+                className="w-full rounded-lg border border-[#CFD9EC] bg-[#FFFFFF] px-2 py-2 text-sm text-[#2A334B]"
               >
                 <option value={0}>1×1 pixel</option>
                 <option value={1}>5×5 average</option>
@@ -358,43 +358,43 @@ export default function ColourStudioClient() {
                       setTargetHex(swatch.hex);
                       setSelectedColour(createColourState(swatch.hex));
                     }}
-                    className="rounded-xl border border-[#e2d1ba] bg-[#fffdfb] p-2 text-left transition hover:border-[#b88262]"
+                    className="rounded-xl border border-[#CBD6E9] bg-[#FFFFFF] p-2 text-left transition hover:border-[#72809F]"
                   >
-                    <div className="mb-2 h-16 rounded-lg border border-[#e4d5c5]" style={{ background: swatch.hex }} />
+                    <div className="mb-2 h-16 rounded-lg border border-[#D0DAEC]" style={{ background: swatch.hex }} />
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <div className="text-xs font-medium text-[#312a29]">{swatch.hex}</div>
-                        <div className="text-[11px] text-[#685d5a]">{swatch.label} · {Math.max(1, Math.round(swatch.share * 100))}% of image</div>
+                        <div className="text-xs font-medium text-[#283047]">{swatch.hex}</div>
+                        <div className="text-[11px] text-[#4A5675]">{swatch.label} · {Math.max(1, Math.round(swatch.share * 100))}% of image</div>
                       </div>
-                      <Copy className="h-3.5 w-3.5 text-[#625553]" />
+                      <Copy className="h-3.5 w-3.5 text-[#45506E]" />
                     </div>
                   </button>
                 ))
               ) : (
-                <div className="col-span-2 rounded-xl border border-dashed border-[#decab0] bg-[#faf7f4] p-5 text-sm text-[#5f5450]">
+                <div className="col-span-2 rounded-xl border border-dashed border-[#C0CCE2] bg-[#FCFDFE] p-5 text-sm text-[#444F6C]">
                   Extracted colours will appear here after uploading an image.
                 </div>
               )}
             </div>
           </div>
 
-          <div id="recipe-finder" className="rounded-2xl border border-[#e5d8c6] bg-[#f8f4f0] p-4 shadow-sm">
+          <div id="recipe-finder" className="rounded-2xl border border-[#D3DDEE] bg-[#F8FAFD] p-4 shadow-sm">
             <div className="mb-3 flex items-center justify-between">
-              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7a645c]">Recipe finder</div>
-              {isSearching ? <div className="text-[11px] text-[#7a685d]">Searching…</div> : null}
+              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#515E7D]">Recipe finder</div>
+              {isSearching ? <div className="text-[11px] text-[#536180]">Searching…</div> : null}
             </div>
 
             <div className="mb-3 grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-[#e5d6c7] bg-[#fffdfb] p-3">
-                <div className="mb-2 flex items-center justify-between text-[11px] uppercase tracking-[0.15em] text-[#776c66]">
+              <div className="rounded-xl border border-[#D1DBED] bg-[#FFFFFF] p-3">
+                <div className="mb-2 flex items-center justify-between text-[11px] uppercase tracking-[0.15em] text-[#556382]">
                   <span>Target</span>
-                  <button onClick={() => copyValue(targetHex)} className="-my-2 inline-flex min-h-10 items-center gap-1 px-1 text-[#4d403d]">
+                  <button onClick={() => copyValue(targetHex)} className="-my-2 inline-flex min-h-10 items-center gap-1 px-1 text-[#363F5B]">
                     {copied === targetHex ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     {targetHex}
                   </button>
                 </div>
-                <div className="h-14 rounded-lg border border-[#e3d4c4]" style={{ background: targetHex }} />
-                <div className="mt-2 flex items-center justify-between gap-2 text-xs text-[#3a312f]">
+                <div className="h-14 rounded-lg border border-[#CFD9EC]" style={{ background: targetHex }} />
+                <div className="mt-2 flex items-center justify-between gap-2 text-xs text-[#2C354E]">
                   <span>{createColourState(targetHex).label}</span>
                   <input
                     type="color"
@@ -404,40 +404,40 @@ export default function ColourStudioClient() {
                       setTargetHex(event.target.value.toUpperCase());
                       setSelectedColour(createColourState(event.target.value));
                     }}
-                    className="h-10 w-11 shrink-0 rounded border border-[#d7c1a4] bg-white p-0"
+                    className="h-10 w-11 shrink-0 rounded border border-[#B0BCD6] bg-white p-0"
                   />
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#e5d6c7] bg-[#fffdfb] p-3">
-                <div className="mb-2 flex items-center justify-between text-[11px] uppercase tracking-[0.15em] text-[#776c66]">
+              <div className="rounded-xl border border-[#D1DBED] bg-[#FFFFFF] p-3">
+                <div className="mb-2 flex items-center justify-between text-[11px] uppercase tracking-[0.15em] text-[#556382]">
                   <span>Best mix</span>
-                  <span className="text-[#4d403d]">{bestRecipe?.predictedHex ?? "—"}</span>
+                  <span className="text-[#363F5B]">{bestRecipe?.predictedHex ?? "—"}</span>
                 </div>
-                <div className="h-14 rounded-lg border border-[#e3d4c4]" style={{ background: bestRecipe?.predictedHex ?? "#EFE8E0" }} />
-                <div className="mt-2 text-xs text-[#3a312f]">
+                <div className="h-14 rounded-lg border border-[#CFD9EC]" style={{ background: bestRecipe?.predictedHex ?? "#EFE8E0" }} />
+                <div className="mt-2 text-xs text-[#2C354E]">
                   {bestRecipe ? `${describeDeltaE(bestRecipe.deltaE)} · ΔE ${bestRecipe.deltaE.toFixed(1)}` : "Select at least one paint"}
                 </div>
               </div>
             </div>
 
             {recipes.length > 0 ? (
-              <div className="space-y-2 text-sm text-[#372f2d]">
+              <div className="space-y-2 text-sm text-[#2B334C]">
                 {recipes.map((recipe, recipeIndex) => {
                   const partsAreFaithful = recipe.recipe.length > 1 && recipe.partsDeltaE <= recipe.deltaE + 1.5;
                   return (
-                    <div key={recipe.recipe.map((entry) => entry.paint.id).join("|")} className="rounded-xl border border-[#ead7c4] bg-[#fffdfb] p-3">
+                    <div key={recipe.recipe.map((entry) => entry.paint.id).join("|")} className="rounded-xl border border-[#D3DDEF] bg-[#FFFFFF] p-3">
                       <div className="mb-2 flex items-center justify-between gap-2">
-                        <div className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#6a5f5b]">
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#4C5876]">
                           {recipeIndex === 0 ? "Best recipe" : `Alternative ${recipeIndex}`}
                         </div>
-                        <div className="flex items-center gap-2 text-[11px] text-[#655d5a]">
-                          <span className="h-4 w-4 rounded border border-[#e3d4c4]" style={{ background: recipe.predictedHex }} />
+                        <div className="flex items-center gap-2 text-[11px] text-[#4A5674]">
+                          <span className="h-4 w-4 rounded border border-[#CFD9EC]" style={{ background: recipe.predictedHex }} />
                           ΔE {recipe.deltaE.toFixed(1)}
                         </div>
                       </div>
 
-                      <div className="mb-2 flex h-3 overflow-hidden rounded-full border border-[#e3d4c4]">
+                      <div className="mb-2 flex h-3 overflow-hidden rounded-full border border-[#CFD9EC]">
                         {recipe.recipe.map((entry, index) => (
                           <div key={entry.paint.id} style={{ background: entry.paint.hex, width: `${recipe.percentages[index]}%` }} title={`${entry.paint.name} ${recipe.percentages[index]}%`} />
                         ))}
@@ -446,7 +446,7 @@ export default function ColourStudioClient() {
                       <ul className="space-y-1">
                         {recipe.recipe.map((entry, index) => (
                           <li key={entry.paint.id} className="flex items-center gap-2">
-                            <span className="h-3.5 w-3.5 shrink-0 rounded border border-[#e3d4c4]" style={{ background: entry.paint.hex }} />
+                            <span className="h-3.5 w-3.5 shrink-0 rounded border border-[#CFD9EC]" style={{ background: entry.paint.hex }} />
                             <span className="flex-1">{entry.paint.name}</span>
                             <span className="font-medium tabular-nums">{recipe.percentages[index]}%</span>
                           </li>
@@ -454,7 +454,7 @@ export default function ColourStudioClient() {
                       </ul>
 
                       {partsAreFaithful ? (
-                        <div className="mt-2 text-[11px] text-[#655d5a]">
+                        <div className="mt-2 text-[11px] text-[#4A5674]">
                           Easy measuring: <span className="font-medium">{recipe.parts.join(" : ")}</span> parts
                           {recipe.partsDeltaE > recipe.deltaE + 0.3 ? ` (ΔE ${recipe.partsDeltaE.toFixed(1)})` : ""}
                         </div>
@@ -462,78 +462,78 @@ export default function ColourStudioClient() {
 
                       <button
                         onClick={() => loadRecipe(recipe)}
-                        className="mt-3 min-h-11 w-full rounded-lg border border-[#d4b391] bg-[#f1e6d9] px-3 py-2 text-sm font-medium text-[#2a231f] sm:w-auto"
+                        className="mt-3 min-h-11 w-full rounded-lg border border-[#9AA8C6] bg-[#E3EBF7] px-3 py-2 text-sm font-medium text-[#232B41] sm:w-auto"
                       >
                         Load into mixer
                       </button>
                     </div>
                   );
                 })}
-                <p className="text-[10px] uppercase tracking-[0.12em] text-[#7a645c]">
+                <p className="text-[10px] uppercase tracking-[0.12em] text-[#515E7D]">
                   Percentages are by volume. Pigment spectra are estimated from on-screen colour, so treat the recipe as a starting point and adjust on the palette.
                 </p>
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-[#decab0] bg-[#faf7f4] p-4 text-sm text-[#5f5450]">
+              <div className="rounded-xl border border-dashed border-[#C0CCE2] bg-[#FCFDFE] p-4 text-sm text-[#444F6C]">
                 Turn on at least one paint in your paint box below to get a recipe.
               </div>
             )}
           </div>
 
-          <div className="rounded-2xl border border-[#e5d8c6] bg-[#f8f4f0] p-4 shadow-sm">
+          <div className="rounded-2xl border border-[#D3DDEE] bg-[#F8FAFD] p-4 shadow-sm">
             <div className="mb-3 flex items-center justify-between">
-              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7a645c]">Virtual paint mixer</div>
-              <div className="flex items-center gap-1 rounded-full border border-[#d9c6b3] bg-[#f5eadb] p-1 text-[10px] font-medium uppercase tracking-[0.15em] text-[#4a3a36]">
+              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#515E7D]">Virtual paint mixer</div>
+              <div className="flex items-center gap-1 rounded-full border border-[#B9C5DC] bg-[#E8EFF9] p-1 text-[10px] font-medium uppercase tracking-[0.15em] text-[#333C56]">
                 <button
                   type="button"
                   onClick={() => setMixMode("approximate")}
-                  className={`min-h-9 rounded-full px-3 py-2 transition ${mixMode === "approximate" ? "bg-[#fffdfb] text-[#2e2523] shadow-sm" : "text-[#655b57]"}`}
+                  className={`min-h-9 rounded-full px-3 py-2 transition ${mixMode === "approximate" ? "bg-[#FFFFFF] text-[#252D43] shadow-sm" : "text-[#495572]"}`}
                 >
                   Quick
                 </button>
                 <button
                   type="button"
                   onClick={() => setMixMode("spectral")}
-                  className={`min-h-9 rounded-full px-3 py-2 transition ${mixMode === "spectral" ? "bg-[#fffdfb] text-[#2e2523] shadow-sm" : "text-[#655b57]"}`}
+                  className={`min-h-9 rounded-full px-3 py-2 transition ${mixMode === "spectral" ? "bg-[#FFFFFF] text-[#252D43] shadow-sm" : "text-[#495572]"}`}
                 >
                   Spectral
                 </button>
               </div>
             </div>
 
-            <div className="mb-4 rounded-xl border border-[#e5d6c7] bg-[#fffdfb] p-3">
-              <div className="mb-2 flex items-center justify-between text-xs uppercase tracking-[0.15em] text-[#776c66]">
+            <div className="mb-4 rounded-xl border border-[#D1DBED] bg-[#FFFFFF] p-3">
+              <div className="mb-2 flex items-center justify-between text-xs uppercase tracking-[0.15em] text-[#556382]">
                 <span>Result of your mix</span>
-                <button onClick={() => copyValue(mixResultHex)} className="-my-2 inline-flex min-h-10 items-center gap-1 px-1 text-[#4d403d]">
+                <button onClick={() => copyValue(mixResultHex)} className="-my-2 inline-flex min-h-10 items-center gap-1 px-1 text-[#363F5B]">
                   {copied === mixResultHex ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                   {mixResultHex}
                 </button>
               </div>
               <div className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-xl border border-[#e3d4c4]" style={{ background: mixResultHex }} />
-                <div className="h-12 w-12 rounded-xl border border-[#e3d4c4]" style={{ background: targetHex }} title="Target" />
-                <div className="flex-1 text-sm text-[#3a312f]">
+                <div className="h-12 w-12 rounded-xl border border-[#CFD9EC]" style={{ background: mixResultHex }} />
+                <div className="h-12 w-12 rounded-xl border border-[#CFD9EC]" style={{ background: targetHex }} title="Target" />
+                <div className="flex-1 text-sm text-[#2C354E]">
                   {describeDeltaE(mixDeltaE)}
-                  <div className="text-[11px] text-[#655d5a]">ΔE {mixDeltaE.toFixed(1)} from target · {mixMode === "spectral" ? "pigment model" : "quick RGB blend"}</div>
+                  <div className="text-[11px] text-[#4A5674]">ΔE {mixDeltaE.toFixed(1)} from target · {mixMode === "spectral" ? "pigment model" : "quick RGB blend"}</div>
                 </div>
               </div>
             </div>
 
             <div className="space-y-3">
               {mixIngredients.map((ingredient, index) => (
-                <div key={ingredient.id} className="rounded-xl border border-[#e6d6c7] bg-[#fffdfb] p-3">
+                <div key={ingredient.id} className="rounded-xl border border-[#D1DCED] bg-[#FFFFFF] p-3">
                   <div className="mb-2 flex items-center gap-2">
-                    <input type="color" value={ingredient.hex.toLowerCase()} onChange={(event) => updateIngredient(ingredient.id, "hex", event.target.value.toUpperCase())} className="h-10 w-12 shrink-0 rounded-md border border-[#d7c1a4] bg-white p-0" />
-                    <input value={ingredient.name} onChange={(event) => updateIngredient(ingredient.id, "name", event.target.value)} className="min-w-0 w-full rounded-lg border border-[#e6d7ca] bg-[#fbf7f5] px-2 py-2 text-sm" />
-                    <button onClick={() => removeIngredient(ingredient.id)} aria-label={`Remove ${ingredient.name}`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#d8c0ab] text-[#634d43]">
+                    <input type="color" value={ingredient.hex.toLowerCase()} onChange={(event) => updateIngredient(ingredient.id, "hex", event.target.value.toUpperCase())} className="h-10 w-12 shrink-0 rounded-md border border-[#B0BCD6] bg-white p-0" />
+                    <input value={ingredient.name} onChange={(event) => updateIngredient(ingredient.id, "name", event.target.value)} className="min-w-0 w-full rounded-lg border border-[#D2DCEE] bg-[#FDFDFE] px-2 py-2 text-sm" />
+                    <button onClick={() => removeIngredient(ingredient.id)} aria-label={`Remove ${ingredient.name}`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#B0BCD6] text-[#404B68]">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
                   <div className="grid grid-cols-[1fr_70px] gap-2">
-                    <input type="range" min={1} max={100} value={ingredient.quantity} onChange={(event) => updateIngredient(ingredient.id, "quantity", Number(event.target.value))} className="h-10 w-full accent-[#6d4335]" />
-                    <input type="number" min={1} max={100} value={ingredient.quantity} onChange={(event) => updateIngredient(ingredient.id, "quantity", Math.min(100, Math.max(0, Number(event.target.value) || 0)))} className="min-w-0 rounded-lg border border-[#e7d7ca] bg-[#fbf7f5] px-2 py-2 text-sm" />
+                    <input type="range" min={1} max={100} value={ingredient.quantity} onChange={(event) => updateIngredient(ingredient.id, "quantity", Number(event.target.value))} className="h-10 w-full accent-[#2F55A8]" />
+                    <input type="number" min={1} max={100} value={ingredient.quantity} onChange={(event) => updateIngredient(ingredient.id, "quantity", Math.min(100, Math.max(0, Number(event.target.value) || 0)))} className="min-w-0 rounded-lg border border-[#D3DDEE] bg-[#FDFDFE] px-2 py-2 text-sm" />
                   </div>
-                  <div className="mt-2 flex justify-between text-[11px] uppercase tracking-[0.15em] text-[#665d5a]">
+                  <div className="mt-2 flex justify-between text-[11px] uppercase tracking-[0.15em] text-[#4A5674]">
                     <span>{mixPercentages[index] ?? 0}% of mix</span>
                     <span>{ingredient.hex}</span>
                   </div>
@@ -542,12 +542,12 @@ export default function ColourStudioClient() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#e5d8c6] bg-[#f8f4f0] p-4 shadow-sm">
-            <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#7a645c]">
+          <div className="rounded-2xl border border-[#D3DDEE] bg-[#F8FAFD] p-4 shadow-sm">
+            <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#515E7D]">
               <Palette className="h-3.5 w-3.5" />
               Your paint box
             </div>
-            <p className="mb-3 text-[11px] text-[#7a685d]">Recipes only use the paints that are switched on. Turn off any tubes you don&apos;t own.</p>
+            <p className="mb-3 text-[11px] text-[#536180]">Recipes only use the paints that are switched on. Turn off any tubes you don&apos;t own.</p>
             <div className="grid grid-cols-2 gap-2">
               {starterPalette.map((paint) => {
                 const enabled = enabledPaints.includes(paint.id);
@@ -557,11 +557,11 @@ export default function ColourStudioClient() {
                     type="button"
                     aria-pressed={enabled}
                     onClick={() => togglePaint(paint.id)}
-                    className={`flex items-center gap-2 rounded-lg border p-2 text-left text-xs text-[#352d2d] transition ${enabled ? "border-[#b88262] bg-[#fffdfb]" : "border-[#e5d5c6] bg-[#f3ede6] opacity-50"}`}
+                    className={`flex items-center gap-2 rounded-lg border p-2 text-left text-xs text-[#2A324A] transition ${enabled ? "border-[#72809F] bg-[#FFFFFF]" : "border-[#D0DAED] bg-[#EBF1FA] opacity-50"}`}
                   >
-                    <div className="h-8 w-8 shrink-0 rounded-md border border-[#e2d1bd]" style={{ background: paint.hex }} />
+                    <div className="h-8 w-8 shrink-0 rounded-md border border-[#CBD6EA]" style={{ background: paint.hex }} />
                     <span className="flex-1">{paint.name}</span>
-                    {enabled ? <Check className="h-3.5 w-3.5 shrink-0 text-[#6d4335]" /> : null}
+                    {enabled ? <Check className="h-3.5 w-3.5 shrink-0 text-[#2F55A8]" /> : null}
                   </button>
                 );
               })}

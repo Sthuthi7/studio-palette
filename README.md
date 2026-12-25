@@ -32,6 +32,12 @@ Upload a photo and apply a filter that makes it easier to paint from, then downl
 
 Each filter has its own controls, such as tonal levels, colour count, edge sensitivity and grid size.
 
+### Design: Aquarelle Wash
+
+A light, airy look inspired by watercolour on cold-press paper: cool white paper, cobalt as the signature colour, and soft washes of rose, periwinkle and teal. The watercolour washes, paint dabs and logo are drawn as inline SVG (turbulence-warped edges, pigment pooling, paper grain), so they stay sharp at any size and need no image files. Cards use a double-line "sketch frame".
+
+Design tokens live in `app/globals.css`; the watercolour pieces are in `components/watercolor.tsx`.
+
 ### Responsive design
 
 Designed to work on phones, tablets and desktops: a hamburger menu on small screens, swipeable filter chips, and tap-sized controls.
@@ -96,6 +102,7 @@ app/
 components/
   app-shell.tsx            Header, footer and page frame
   mobile-nav.tsx           Hamburger menu for small screens
+  watercolor.tsx           SVG watercolour washes, paint dabs and logo mark
   colour-studio.tsx        Colour picker, recipe finder, mixer, paint box
   reference-studio.tsx     Photo filters and previews
 lib/
@@ -110,6 +117,7 @@ lib/
 - [Next.js](https://nextjs.org) 16 (App Router, Turbopack) and React 19
 - TypeScript
 - Tailwind CSS 4
+- Inter, self-hosted through [Fontsource](https://fontsource.org), so builds never need to reach Google Fonts
 - [lucide-react](https://lucide.dev) icons
 
 ## Testing
