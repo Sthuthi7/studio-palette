@@ -8,7 +8,7 @@ import {
   xyzToLab,
   type Lab,
   type RGB,
-} from "./color-science";
+} from "./color-science.ts";
 
 export type SpectralDataSource = "measured" | "estimated";
 

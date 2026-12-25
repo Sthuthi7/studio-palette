@@ -34,7 +34,7 @@ export function MobileNav({ items }: { items: NavItem[] }) {
         aria-controls="mobile-menu"
         aria-label={open ? "Close menu" : "Open menu"}
         onClick={() => setOpenOn(open ? null : pathname)}
-        className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#d8c1a4] bg-[#f1e6d9] text-[#2f241f] transition active:bg-[#e8d9c6]"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#B0BDD6] bg-[#E3EBF7] text-[#242C43] transition active:bg-[#D4DEEF]"
       >
         {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </button>
@@ -43,7 +43,7 @@ export function MobileNav({ items }: { items: NavItem[] }) {
         <nav
           id="mobile-menu"
           aria-label="Main"
-          className="absolute inset-x-0 top-full border-b border-[#e4d8ca] bg-[#f7f3ee] px-4 pb-4 pt-2 shadow-lg"
+          className="absolute inset-x-0 top-full border-b border-[#D3DDEE] bg-[#F6F9FD] px-4 pb-4 pt-2 shadow-lg"
         >
           <ul className="mx-auto flex max-w-6xl flex-col gap-1">
             {items.map((item) => {
@@ -55,7 +55,7 @@ export function MobileNav({ items }: { items: NavItem[] }) {
                     aria-current={active ? "page" : undefined}
                     onClick={() => setOpenOn(null)}
                     className={`flex min-h-12 items-center rounded-xl px-4 text-base font-medium transition ${
-                      active ? "bg-[#e9dcc5] text-[#2f241f]" : "text-[#4a413d] active:bg-[#efe5d9]"
+                      active ? "bg-[#D7E1F1] text-[#242C43]" : "text-[#363F5B] active:bg-[#E2EAF7]"
                     }`}
                   >
                     {item.label}
